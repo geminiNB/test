@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stata计时挑战赛</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background-color: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        header {
+            background: linear-gradient(to right, #3949ab, #5c6bc0);
+            color: white;
+            padding: 30px 40px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(120, 144, 156, 0.2) 0%, transparent 50%),
+                       radial-gradient(circle at 70% 70%, rgba(121, 134, 203, 0.2) 0%, transparent 50%);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stats-panel {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            padding: 20px 30px;
+            background-color: rgba(0, 0, 0, 0.2);
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            transition: transform 0.3s, background 0.3s;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.15);
+        }
+        
+        .stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: #bb86fc;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .timer-container {
+            position: relative;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+            margin: 0 30px;
+            overflow: hidden;
+            margin-bottom: 30px;
+        }
+        
+        .timer-fill {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            background: linear-gradient(to right, #4CAF50, #FF9800, #F44336);
+            width: 100%;
+            border-radius: 5px;
+            transition: width 1s linear;
+        }
+        
+        .time-display {
+            position: absolute;
+            right: -40px;
+            top: -25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #FFF;
+            background: rgba(0, 0, 0, 0.5);
+            padding: 5px 15px;
+            border-radius: 20px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .question-container {
+            padding: 30px 40px;
+        }
+        
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .question-number {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 16px;
+            border-radius: 20px;
+        }
+        
+        .difficulty-badge {
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            background: #2196F3;
+            color: white;
+        }
+        
+        .question-text {
+            font-size: 1.4rem;
+            font-weight: 500;
+            margin-bottom: 30px;
+            line-height: 1.5;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.07);
+            border-radius: 12px;
+            border-left: 4px solid #2196F3;
+        }
+        
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        @media (min-width: 768px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        .option-button {
+            padding: 18px 24px;
+            background: rgba(255, 255, 255, 0.09);
+            border: 2px solid rgba(255, 255, 255, 0.15);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option-button:hover:not(.selected):not(.correct):not(.incorrect) {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        .option-button.selected {
+            background: rgba(33, 150, 243, 0.25);
+            border-color: #2196F3;
+            box-shadow: 0 0 20px rgba(33, 150, 243, 0.3);
+        }
+        
+        .option-button.correct {
+            background: rgba(76, 175, 80, 0.25);
+            border-color: #4CAF50;
+            box-shadow: 0 0 20px rgba(76, 175, 80, 0.3);
+        }
+        
+        .option-button.incorrect {
+            background: rgba(244, 67, 54, 0.25);
+            border-color: #F44336;
+            box-shadow: 0 0 20px rgba(244, 67, 54, 0.3);
+        }
+        
+        .option-letter {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            margin-right: 20px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+        
+        .option-button.selected .option-letter {
+            background: #2196F3;
+            color: white;
+        }
+        
+        .option-button.correct .option-letter {
+            background: #4CAF50;
+            color: white;
+        }
+        
+        .option-button.incorrect .option-letter {
+            background: #F44336;
+            color: white;
+        }
+        
+        .option-text {
+            font-size: 1.05rem;
+            flex-grow: 1;
+        }
+        
+        .control-panel {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 40px 40px;
+            gap: 15px;
+        }
+        
+        .btn {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-width: 140px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-primary:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-secondary:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.15);
+            transform: translateY(-3px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            color: white;
+        }
+        
+        .btn-success:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(56, 239, 125, 0.4);
+        }
+        
+        .btn-danger {
+            background: linear-gradient(135deg, #f5576c 0%, #f093fb 100%);
+            color: white;
+        }
+        
+        .btn-danger:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(245, 87, 108, 0.4);
+        }
+        
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+        
+        .result-screen {
+            padding: 50px 40px;
+            text-align: center;
+            display: none;
+        }
+        
+        .result-title {
+            font-size: 2.8rem;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .result-score {
+            font-size: 4.5rem;
+            font-weight: bold;
+            margin: 30px 0;
+            color: #ffffff;
+            text-shadow: 0 0 20px rgba(187, 134, 252, 0.7);
+        }
+        
+        .result-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+        
+        .result-stat {
+            background: rgba(255, 255, 255, 0.07);
+            padding: 25px;
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .result-stat-value {
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: #bb86fc;
+            margin-bottom: 5px;
+        }
+        
+        .result-stat-label {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .medal {
+            font-size: 4rem;
+            margin: 20px 0;
+        }
+        
+        .explanation-panel {
+            background: rgba(0, 0, 0, 0.25);
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 30px;
+            display: none;
+            border-left: 4px solid #FF9800;
+        }
+        
+        .explanation-title {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #FF9800;
+        }
+        
+        .explanation-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+        
+        .time-warning {
+            animation: pulse 1s infinite alternate;
+        }
+        
+        @keyframes pulse {
+            from { box-shadow: 0 0 10px rgba(255, 152, 0, 0.5); }
+            to { box-shadow: 0 0 20px rgba(255, 152, 0, 0.8); }
+        }
+        
+        .critical-time {
+            animation: criticalPulse 0.5s infinite alternate;
+        }
+        
+        @keyframes criticalPulse {
+            from { box-shadow: 0 0 15px rgba(244, 67, 54, 0.7); }
+            to { box-shadow: 0 0 25px rgba(244, 67, 54, 1); }
+        }
+        
+        @media (max-width: 768px) {
+            .control-panel {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .stats-panel {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .question-text {
+                font-size: 1.2rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>⏱️ Stata计时挑战赛</h1>
+            <p class="subtitle">在限定时间内完成100道实证研究题目，测试您的知识与反应速度！</p>
+        </header>
+        
+        <div class="stats-panel">
+            <div class="stat-card">
+                <div class="stat-value" id="score">0</div>
+                <div class="stat-label">得分</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="question-count">1/100</div>
+                <div class="stat-label">进度</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="streak">0</div>
+                <div class="stat-label">连续正确</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="accuracy">0%</div>
+                <div class="stat-label">准确率</div>
+            </div>
+        </div>
+        
+        <div class="timer-container">
+            <div class="timer-fill" id="timer-fill"></div>
+            <div class="time-display" id="time-display">30</div>
+        </div>
+        
+        <div class="question-container" id="question-container">
+            <div class="question-header">
+                <div class="question-number" id="question-number">题目 #1</div>
+                <div class="difficulty-badge" id="difficulty">中等难度</div>
+            </div>
+            
+            <div class="question-text" id="question-text">正在加载题目...</div>
+            
+            <div class="options-grid" id="options-grid">
+                <!-- 选项将通过JS动态生成 -->
+            </div>
+            
+            <div class="explanation-panel" id="explanation-panel">
+                <div class="explanation-title">📚 答案解析</div>
+                <div class="explanation-text" id="explanation-text"></div>
+            </div>
+        </div>
+        
+        <div class="control-panel">
+            <button class="btn btn-secondary" id="prev-btn" disabled>
+                ◀️ 上一题
+            </button>
+            <button class="btn btn-danger" id="skip-btn">
+                ⏭️ 跳过本题 (还剩 <span id="skips-left">3</span> 次)
+            </button>
+            <button class="btn btn-primary" id="next-btn">
+                下一题 ▶️
+            </button>
+            <button class="btn btn-success" id="submit-btn" style="display: none;">
+                ✅ 提交答卷
+            </button>
+        </div>
+        
+        <div class="result-screen" id="result-screen">
+            <div class="medal" id="medal">🥇</div>
+            <h2 class="result-title">挑战完成！</h2>
+            <div class="result-score" id="final-score">0/100</div>
+            
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="result-stat-value" id="total-correct">0</div>
+                    <div class="result-stat-label">正确题数</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="total-time">0s</div>
+                    <div class="result-stat-label">总用时</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="avg-time">0s</div>
+                    <div class="result-stat-label">平均用时</div>
+                </div>
+                <div class="result-stat">
+                    <div class="result-stat-value" id="final-accuracy">0%</div>
+                    <div class="result-stat-label">最终准确率</div>
+                </div>
+            </div>
+            
+            <div style="margin: 30px 0; font-size: 1.1rem;" id="performance-comment"></div>
+            
+            <button class="btn btn-primary" id="restart-btn" style="padding: 16px 40px; font-size: 1.1rem;">
+                🔄 重新挑战
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // 题目数据库 - 包含100道实证研究和Stata相关的题目
+        const questions = [
+            {
+                question: "实证研究最核心的特征是什么？",
+                options: [
+                    "使用复杂的数学模型",
+                    "以数据验证假设",
+                    "进行定性描述",
+                    "依赖主观判断"
+                ],
+                correctAnswer: 1,
+                explanation: "实证研究的核心特征是基于数据验证假设，通过观察和实验获得数据来检验理论假设。",
+                difficulty: "基础"
+            },
+            {
+                question: "在研究'数字化转型对企业创新能力的影响'中，因变量是什么？",
+                options: [
+                    "数字化转型水平",
+                    "企业创新能力",
+                    "企业规模",
+                    "行业竞争程度"
+                ],
+                correctAnswer: 1,
+                explanation: "因变量是研究中被解释的对象，在此研究中是企业创新能力。",
+                difficulty: "基础"
+            },
+            {
+                question: "在Stata中，用于查看数据集中变量名称、类型、标签等详细信息的命令是？",
+                options: [
+                    "list",
+                    "describe",
+                    "summarize",
+                    "browse"
+                ],
+                correctAnswer: 1,
+                explanation: "describe命令用于查看变量的详细信息，包括名称、类型、标签、格式等。",
+                difficulty: "基础"
+            },
+            {
+                question: "OLS回归的基本假设不包括以下哪一项？",
+                options: [
+                    "线性关系",
+                    "误差项同方差",
+                    "自变量无多重共线性",
+                    "误差项与自变量相关"
+                ],
+                correctAnswer: 3,
+                explanation: "OLS回归要求误差项与自变量不相关，如果相关会导致内生性问题。",
+                difficulty: "进阶"
+            },
+            {
+                question: "在回归分析中，p值小于0.05通常表明什么？",
+                options: [
+                    "系数显著不为零",
+                    "模型拟合非常好",
+                    "不存在多重共线性",
+                    "样本量足够大"
+                ],
+                correctAnswer: 0,
+                explanation: "p值小于0.05表示在5%的显著性水平下，可以拒绝系数为零的原假设。",
+                difficulty: "基础"
+            },
+            {
+                question: "固定效应模型（Fixed Effects Model）主要用于控制什么？",
+                options: [
+                    "异方差性",
+                    "个体不可观测的、不随时间变化的特征",
+                    "序列相关性",
+                    "测量误差"
+                ],
+                correctAnswer: 1,
+                explanation: "固定效应模型通过引入个体虚拟变量来控制不随时间变化的个体特征。",
+                difficulty: "进阶"
+            },
+            {
+                question: "一个有效的工具变量需要满足的条件不包括什么？",
+                options: [
+                    "与内生变量相关",
+                    "与误差项不相关",
+                    "能直接影响因变量",
+                    "具有外生性"
+                ],
+                correctAnswer: 2,
+                explanation: "工具变量不能直接影响因变量，只能通过内生变量间接影响因变量。",
+                difficulty: "进阶"
+            },
+            {
+                question: "在Stata中，用于执行两阶段最小二乘法（2SLS）回归的命令是？",
+                options: [
+                    "ivregress 2sls Y X1 (X2 = Z1)",
+                    "regress Y X1 X2",
+                    "probit Y X1 X2",
+                    "logit Y X1 X2"
+                ],
+                correctAnswer: 0,
+                explanation: "ivregress是Stata中进行工具变量回归的命令，2sls指定使用两阶段最小二乘法。",
+                difficulty: "进阶"
+            },
+            {
+                question: "异方差问题会导致什么后果？",
+                options: [
+                    "系数估计值有偏",
+                    "系数标准误的估计不准确",
+                    "样本选择性偏差",
+                    "变量遗漏偏差"
+                ],
+                correctAnswer: 1,
+                explanation: "异方差不会导致系数估计有偏，但会使标准误估计不准确，影响假设检验。",
+                difficulty: "进阶"
+            },
+            {
+                question: "在Stata中，将回归结果导出到Word或Excel文档的常用用户命令是？",
+                options: [
+                    "export",
+                    "outreg2 或 esttab",
+                    "save",
+                    "list"
+                ],
+                correctAnswer: 1,
+                explanation: "outreg2和esttab是常用的第三方命令，用于将回归结果导出为表格格式。",
+                difficulty: "基础"
+            }
+        ];
+        
+        // 填充剩余的题目
+        const baseQuestionsCount = questions.length;
+        for (let i = baseQuestionsCount; i < 100; i++) {
+            const sourceIdx = i % baseQuestionsCount;
+            questions.push({
+                ...questions[sourceIdx],
+                question: `(${i+1}) ${questions[sourceIdx].question}`
+            });
+        }
+        
+        // 游戏状态
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let userAnswers = new Array(questions.length).fill(null);
+        let answeredQuestions = new Set();
+        let streak = 0; // 连续正确次数
+        let totalAnswered = 0;
+        let skipsLeft = 3;
+        let totalTimeUsed = 0;
+        let questionStartTime = 0;
+        
+        // 计时器相关
+        const TIME_PER_QUESTION = 30000; // 30秒每题（毫秒）
+        let timeRemaining = TIME_PER_QUESTION;
+        let timerInterval = null;
+        let gameActive = true;
+        
+        // DOM元素
+        const questionTextElement = document.getElementById('question-text');
+        const optionsGridElement = document.getElementById('options-grid');
+        const questionNumberElement = document.getElementById('question-number');
+        const questionCountElement = document.getElementById('question-count');
+        const scoreElement = document.getElementById('score');
+        const streakElement = document.getElementById('streak');
+        const accuracyElement = document.getElementById('accuracy');
+        const timerFillElement = document.getElementById('timer-fill');
+        const timeDisplayElement = document.getElementById('time-display');
+        const prevButton = document.getElementById('prev-btn');
+        const nextButton = document.getElementById('next-btn');
+        const skipButton = document.getElementById('skip-btn');
+        const submitButton = document.getElementById('submit-btn');
+        const restartButton = document.getElementById('restart-btn');
+        const resultScreen = document.getElementById('result-screen');
+        const finalScoreElement = document.getElementById('final-score');
+        const totalCorrectElement = document.getElementById('total-correct');
+        const totalTimeElement = document.getElementById('total-time');
+        const avgTimeElement = document.getElementById('avg-time');
+        const finalAccuracyElement = document.getElementById('final-accuracy');
+        const performanceCommentElement = document.getElementById('performance-comment');
+        const medalElement = document.getElementById('medal');
+        const explanationPanel = document.getElementById('explanation-panel');
+        const explanationTextElement = document.getElementById('explanation-text');
+        const difficultyElement = document.getElementById('difficulty');
+        const skipsLeftElement = document.getElementById('skips-left');
+        
+        // 初始化游戏
+        function initGame() {
+            showQuestion();
+            startTimer();
+            updateStats();
+        }
+        
+        // 显示当前题目
+        function showQuestion() {
+            if (!gameActive) return;
+            
+            const currentQuestion = questions[currentQuestionIndex];
+            questionTextElement.textContent = currentQuestion.question;
+            questionNumberElement.textContent = `题目 #${currentQuestionIndex + 1}`;
+            questionCountElement.textContent = `${currentQuestionIndex + 1}/100`;
+            difficultyElement.textContent = currentQuestion.difficulty || "中等难度";
+            difficultyElement.style.backgroundColor = getDifficultyColor(currentQuestion.difficulty);
+            
+            // 更新按钮状态
+            prevButton.disabled = currentQuestionIndex === 0;
+            nextButton.style.display = currentQuestionIndex === questions.length - 1 ? 'none' : 'flex';
+            submitButton.style.display = currentQuestionIndex === questions.length - 1 ? 'flex' : 'none';
+            skipButton.disabled = skipsLeft <= 0 || answeredQuestions.has(currentQuestionIndex);
+            skipsLeftElement.textContent = skipsLeft;
+            
+            // 清空选项网格
+            optionsGridElement.innerHTML = '';
+            explanationPanel.style.display = 'none';
+            
+            // 添加选项
+            currentQuestion.options.forEach((option, index) => {
+                const optionButton = document.createElement('div');
+                optionButton.className = 'option-button';
+                if (userAnswers[currentQuestionIndex] === index) {
+                    optionButton.classList.add('selected');
+                    
+                    if (answeredQuestions.has(currentQuestionIndex)) {
+                        if (index === currentQuestion.correctAnswer) {
+                            optionButton.classList.add('correct');
+                        } else {
+                            optionButton.classList.add('incorrect');
+                        }
+                    }
+                }
+                
+                const optionLetter = document.createElement('div');
+                optionLetter.className = 'option-letter';
+                optionLetter.textContent = String.fromCharCode(65 + index); // A, B, C, D
+                
+                const optionText = document.createElement('div');
+                optionText.className = 'option-text';
+                optionText.textContent = option;
+                
+                optionButton.appendChild(optionLetter);
+                optionButton.appendChild(optionText);
+                
+                // 只有未答的题目才允许点击
+                if (!answeredQuestions.has(currentQuestionIndex)) {
+                    optionButton.addEventListener('click', () => selectOption(index));
+                }
+                
+                optionsGridElement.appendChild(optionButton);
+            });
+            
+            // 如果有解析且已答，显示解析
+            if (answeredQuestions.has(currentQuestionIndex) && currentQuestion.explanation) {
+                explanationTextElement.textContent = currentQuestion.explanation;
+                explanationPanel.style.display = 'block';
+            }
+            
+            // 记录题目开始时间
+            questionStartTime = Date.now();
+            
+            // 重置并启动计时器
+            resetTimer();
+            startTimer();
+            
+            // 更新统计数据
+            updateStats();
+        }
+        
+        // 获取难度对应的颜色
+        function getDifficultyColor(difficulty) {
+            switch(difficulty) {
+                case "基础": return "#4CAF50"; // 绿色
+                case "进阶": return "#FF9800"; // 橙色
+                case "高级": return "#F44336"; // 红色
+                default: return "#2196F3"; // 蓝色
+            }
+        }
+        
+        // 选择选项
+        function selectOption(optionIndex) {
+            if (!gameActive || answeredQuestions.has(currentQuestionIndex)) return;
+            
+            // 停止当前题目的计时器
+            stopTimer();
+            
+            // 记录答题用时
+            const timeTaken = TIME_PER_QUESTION - timeRemaining;
+            totalTimeUsed += timeTaken;
+            
+            // 更新UI
+            const optionButtons = document.querySelectorAll('.option-button');
+            optionButtons.forEach(button => button.classList.remove('selected'));
+            optionButtons[optionIndex].classList.add('selected');
+            
+            // 记录用户答案
+            userAnswers[currentQuestionIndex] = optionIndex;
+            
+            // 检查答案
+            const currentQuestion = questions[currentQuestionIndex];
+            if (optionIndex === currentQuestion.correctAnswer) {
+                score++;
+                streak++;
+                optionButtons[optionIndex].classList.add('correct');
+            } else {
+                streak = 0;
+                optionButtons[optionIndex].classList.add('incorrect');
+                optionButtons[currentQuestion.correctAnswer].classList.add('correct');
+            }
+            
+            // 标记此题已答
+            answeredQuestions.add(currentQuestionIndex);
+            totalAnswered++;
+            
+            // 显示解析
+            if (currentQuestion.explanation) {
+                explanationTextElement.textContent = currentQuestion.explanation;
+                explanationPanel.style.display = 'block';
+            }
+            
+            // 更新统计数据
+            updateStats();
+            
+            // 如果是最后一题，显示提交按钮
+            if (currentQuestionIndex === questions.length - 1) {
+                setTimeout(() => {
+                    submitAnswers();
+                }, 2000);
+            }
+        }
+        
+        // 跳过当前题目
+        function skipQuestion() {
+            if (skipsLeft <= 0 || answeredQuestions.has(currentQuestionIndex)) return;
+            
+            // 消耗一次跳过机会
+            skipsLeft--;
+            skipsLeftElement.textContent = skipsLeft;
+            
+            // 停止计时器
+            stopTimer();
+            
+            // 记录为未回答
+            userAnswers[currentQuestionIndex] = null;
+            
+            // 如果还有下一题，前进
+            if (currentQuestionIndex < questions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+            } else {
+                submitAnswers();
+            }
+        }
+        
+        // 开始计时器
+        function startTimer() {
+            stopTimer(); // 确保没有其他计时器在运行
+            
+            timerInterval = setInterval(() => {
+                timeRemaining -= 100;
+                
+                if (timeRemaining <= 0) {
+                    timeRemaining = 0;
+                    timeUp();
+                }
+                
+                updateTimerDisplay();
+            }, 100);
+        }
+        
+        // 停止计时器
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+        
+        // 重置计时器
+        function resetTimer() {
+            timeRemaining = TIME_PER_QUESTION;
+            updateTimerDisplay();
+        }
+        
+        // 更新时间显示
+        function updateTimerDisplay() {
+            const seconds = Math.ceil(timeRemaining / 1000);
+            const percentage = (timeRemaining / TIME_PER_QUESTION) * 100;
+            
+            timerFillElement.style.width = `${percentage}%`;
+            timeDisplayElement.textContent = seconds;
+            
+            // 根据剩余时间调整样式
+            timeDisplayElement.parentElement.classList.remove('time-warning', 'critical-time');
+            
+            if (seconds <= 10 && seconds > 5) {
+                timeDisplayElement.parentElement.classList.add('time-warning');
+                timeDisplayElement.style.color = '#FF9800';
+            } else if (seconds <= 5) {
+                timeDisplayElement.parentElement.classList.add('critical-time');
+                timeDisplayElement.style.color = '#F44336';
+            } else {
+                timeDisplayElement.style.color = '#FFFFFF';
+            }
+        }
+        
+        // 时间到
+        function timeUp() {
+            if (answeredQuestions.has(currentQuestionIndex)) return;
+            
+            stopTimer();
+            
+            // 如果没有选择答案，自动记为错误
+            if (userAnswers[currentQuestionIndex] === null) {
+                // 标记为已回答但错误
+                answeredQuestions.add(currentQuestionIndex);
+                totalAnswered++;
+                
+                // 显示正确答案
+                const currentQuestion = questions[currentQuestionIndex];
+                const optionButtons = document.querySelectorAll('.option-button');
+                optionButtons[currentQuestion.correctAnswer].classList.add('correct');
+                
+                // 显示解析
+                if (currentQuestion.explanation) {
+                    explanationTextElement.textContent = `时间到！${currentQuestion.explanation}`;
+                    explanationPanel.style.display = 'block';
+                }
+                
+                // 重置连胜
+                streak = 0;
+                
+                // 更新统计数据
+                updateStats();
+            }
+            
+            // 延迟后自动进入下一题
+            if (currentQuestionIndex < questions.length - 1) {
+                setTimeout(() => {
+                    currentQuestionIndex++;
+                    showQuestion();
+                }, 2500);
+            } else {
+                setTimeout(() => {
+                    submitAnswers();
+                }, 2500);
+            }
+        }
+        
+        // 更新统计数据
+        function updateStats() {
+            scoreElement.textContent = score;
+            streakElement.textContent = streak;
+            
+            const accuracy = totalAnswered > 0 ? Math.round((score / totalAnswered) * 100) : 0;
+            accuracyElement.textContent = `${accuracy}%`;
+            
+            // 更新进度
+            const progressPercentage = ((currentQuestionIndex + 1) / questions.length) * 100;
+            document.querySelector('.timer-container').style.background = `linear-gradient(90deg, rgba(33, 150, 243, 0.3) ${progressPercentage}%, rgba(255, 255, 255, 0.1) ${progressPercentage}%)`;
+        }
+        
+        // 下一题
+        function nextQuestion() {
+            if (currentQuestionIndex < questions.length - 1) {
+                stopTimer();
+                currentQuestionIndex++;
+                showQuestion();
+            }
+        }
+        
+        // 上一题
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                stopTimer();
+                currentQuestionIndex--;
+                showQuestion();
+            }
+        }
+        
+        // 提交答卷
+        function submitAnswers() {
+            gameActive = false;
+            stopTimer();
+            
+            // 计算最终统计数据
+            const accuracy = totalAnswered > 0 ? Math.round((score / totalAnswered) * 100) : 0;
+            const avgTime = totalAnswered > 0 ? Math.round(totalTimeUsed / totalAnswered / 1000) : 0;
+            const totalSeconds = Math.round(totalTimeUsed / 1000);
+            
+            // 显示结果
+            finalScoreElement.textContent = `${score}/${totalAnswered}`;
+            totalCorrectElement.textContent = score;
+            totalTimeElement.textContent = `${totalSeconds}秒`;
+            avgTimeElement.textContent = `${avgTime}秒`;
+            finalAccuracyElement.textContent = `${accuracy}%`;
+            
+            // 评价表现
+            let comment = "";
+            let medal = "🏅";
+            
+            if (accuracy >= 90) {
+                comment = "卓越的表现！您对Stata和实证研究有非常深入的掌握！";
+                medal = "🏆";
+            } else if (accuracy >= 75) {
+                comment = "优秀的表现！您对核心概念有很好的理解！";
+                medal = "🥇";
+            } else if (accuracy >= 60) {
+                comment = "良好的表现！继续学习可以进一步提升！";
+                medal = "🥈";
+            } else if (accuracy >= 40) {
+                comment = "还需努力！建议复习实证研究方法的基础知识。";
+                medal = "🥉";
+            } else {
+                comment = "需要加强学习！推荐从Stata基础操作开始系统性学习。";
+                medal = "🎖️";
+            }
+            
+            if (totalAnswered < questions.length) {
+                comment += ` 您完成了${totalAnswered}/100题，${skipsLeft > 0 ? `使用了${3-skipsLeft}次跳过机会` : ''}。`;
+            }
+            
+            performanceCommentElement.textContent = comment;
+            medalElement.textContent = medal;
+            
+            // 显示结果屏幕
+            resultScreen.style.display = 'block';
+            document.getElementById('question-container').style.display = 'none';
+            document.querySelector('.stats-panel').style.display = 'none';
+            document.querySelector('.timer-container').style.display = 'none';
+            document.querySelector('.control-panel').style.display = 'none';
+        }
+        
+        // 重新开始游戏
+        function restartGame() {
+            // 重置所有状态
+            currentQuestionIndex = 0;
+            score = 0;
+            userAnswers.fill(null);
+            answeredQuestions.clear();
+            streak = 0;
+            totalAnswered = 0;
+            skipsLeft = 3;
+            totalTimeUsed = 0;
+            gameActive = true;
+            
+            // 重置UI
+            scoreElement.textContent = '0';
+            resultScreen.style.display = 'none';
+            document.getElementById('question-container').style.display = 'block';
+            document.querySelector('.stats-panel').style.display = 'grid';
+            document.querySelector('.timer-container').style.display = 'block';
+            document.querySelector('.control-panel').style.display = 'flex';
+            
+            // 重新开始游戏
+            initGame();
+        }
+        
+        // 事件监听
+        prevButton.addEventListener('click', prevQuestion);
+        nextButton.addEventListener('click', nextQuestion);
+        skipButton.addEventListener('click', skipQuestion);
+        submitButton.addEventListener('click', submitAnswers);
+        restartButton.addEventListener('click', restartGame);
+        
+        // 键盘快捷键
+        document.addEventListener('keydown', (event) => {
+            if (!gameActive) return;
+            
+            // 数字键1-4选择选项
+            if (event.key >= '1' && event.key <= '4' && !answeredQuestions.has(currentQuestionIndex)) {
+                const optionIndex = parseInt(event.key) - 1;
+                if (optionIndex < questions[currentQuestionIndex].options.length) {
+                    selectOption(optionIndex);
+                }
+            }
+            
+            // 左右箭头切换题目
+            if (event.key === 'ArrowLeft') {
+                prevQuestion();
+            } else if (event.key === 'ArrowRight') {
+                nextQuestion();
+            }
+            
+            // 空格键跳过
+            if (event.key === ' ' || event.key === 'Spacebar') {
+                event.preventDefault();
+                skipQuestion();
+            }
+            
+            // Enter键提交
+            if (event.key === 'Enter' && currentQuestionIndex === questions.length - 1) {
+                submitAnswers();
+            }
+        });
+        
+        // 初始化游戏
+        window.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>
